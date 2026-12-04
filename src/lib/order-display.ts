@@ -1,46 +1,59 @@
-export type OrderStatusTone = "done" | "pending" | "cancelled" | "active" | "neutral";
+import type { StatusView } from "@/lib/status";
 
-export type OrderStatusView = {
-  label: string;
-  tone: OrderStatusTone;
+export type OrderStatusView = StatusView;
+
+export const ORDER_STATUSES = {
+  PENDING: { label: "Ожидает оплаты", tone: "pending" },
+  CONFIRMED: { label: "Подтвержден", tone: "pending" },
+  IN_PROGRESS: { label: "Выдан", tone: "pending" },
+  COMPLETED: { label: "Выполнен", tone: "done" },
+  CANCELLED: { label: "Отменен", tone: "cancelled" },
+} as const satisfies Record<string, StatusView>;
+
+export type OrderStatusCode = keyof typeof ORDER_STATUSES;
+
+/** Канонические статусы заказа для select / записи. */
+export const ORDER_STATUS_OPTIONS = (
+  Object.keys(ORDER_STATUSES) as OrderStatusCode[]
+).map((code) => ({
+  code,
+  label: ORDER_STATUSES[code].label,
+}));
+
+const ORDER_STATUS_CODES = new Set<string>(Object.keys(ORDER_STATUSES));
+
+const STATUS_ALIASES: Record<string, OrderStatusCode> = {
+  CANCELED: "CANCELLED",
+  REJECTED: "CANCELLED",
 };
+
+/** Код для select / записи: алиасы отмены → `CANCELLED`, неизвестное → `PENDING`. */
+export function resolveOrderStatusCode(
+  statusCode: string | null | undefined,
+): OrderStatusCode {
+  const code = (statusCode ?? "").trim().toUpperCase();
+  if (ORDER_STATUS_CODES.has(code)) {
+    return code as OrderStatusCode;
+  }
+  return STATUS_ALIASES[code] ?? "PENDING";
+}
+
+export function isOrderStatusCode(value: string): value is OrderStatusCode {
+  return ORDER_STATUS_CODES.has(value);
+}
+
+/** UI-статус по `status_code`. */
+export function getOrderStatusView(
+  statusCode: string | null | undefined,
+): OrderStatusView {
+  return ORDER_STATUSES[resolveOrderStatusCode(statusCode)];
+}
 
 type ListPreview<T> = {
   visible: T[];
   hiddenCount: number;
   total: number;
-}; 
-
-const STATUS_BY_CODE: Record<string, OrderStatusView> = {
-  COMPLETED: { label: "Выполнен", tone: "done" },
-  PENDING: { label: "Ожидает оплаты", tone: "pending" },
-  CONFIRMED: { label: "Подтвержден", tone: "active" },
-  IN_PROGRESS: { label: "Выдан", tone: "active" },
-  REJECTED: { label: "Отменен", tone: "cancelled" },
-  CANCELLED: { label: "Отменен", tone: "cancelled" },
-  CANCELED: { label: "Отменен", tone: "cancelled" },
 };
-
-/** UI-статус по `status_code` (как на макете истории заказов). */
-export function getOrderStatusView(
-  statusCode: string | null | undefined,
-  fallbackStatus?: string | null,
-): OrderStatusView {
-  const code = (statusCode ?? "").trim().toUpperCase();
-  if (code && STATUS_BY_CODE[code]) {
-    return STATUS_BY_CODE[code];
-  }
-
-  const cleaned = (fallbackStatus ?? "")
-    .replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s⏳✅❌🔄🎉]+/u, "")
-    .trim();
-
-  if (cleaned) {
-    return { label: cleaned, tone: "neutral" };
-  }
-
-  return { label: "Неизвестно", tone: "neutral" };
-}
 
 export function formatOrderDate(date: Date | null | undefined): string {
   if (!date) return "—";
@@ -51,7 +64,9 @@ export function formatOrderDate(date: Date | null | undefined): string {
   });
 }
 
-export function formatMoney(value: { toString(): string } | number | string): string {
+export function formatMoney(
+  value: { toString(): string } | number | string,
+): string {
   const num = typeof value === "number" ? value : Number(value.toString());
   if (!Number.isFinite(num)) return "—";
   return new Intl.NumberFormat("ru-RU", {
@@ -82,7 +97,23 @@ export function formatRentalPeriod(
   return `${period} (${range})`;
 }
 
-export function formatItemsInOrderPreview<T>(items: T[], limit = 3): ListPreview<T> {
+/** `01.04.2026 - 03.04.2026` → `{ start: "2026-04-01", end: "2026-04-03" }` */
+export function parseOrderDatesField(
+  dates: string | null | undefined,
+): { start: string; end: string } | null {
+  if (!dates) return null;
+  const match = dates
+    .trim()
+    .match(/^(\d{2})\.(\d{2})\.(\d{4})\s*-\s*(\d{2})\.(\d{2})\.(\d{4})$/);
+  if (!match) return null;
+  const [, sd, sm, sy, ed, em, ey] = match;
+  return { start: `${sy}-${sm}-${sd}`, end: `${ey}-${em}-${ed}` };
+}
+
+export function formatItemsInOrderPreview<T>(
+  items: T[],
+  limit = 3,
+): ListPreview<T> {
   const visibleItems = items.slice(0, limit);
   const hiddenCount = Math.max(0, items.length - visibleItems.length);
   return {
@@ -90,5 +121,4 @@ export function formatItemsInOrderPreview<T>(items: T[], limit = 3): ListPreview
     hiddenCount: hiddenCount,
     total: items.length,
   };
-
 }

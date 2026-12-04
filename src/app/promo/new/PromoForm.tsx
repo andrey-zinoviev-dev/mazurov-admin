@@ -1,28 +1,19 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { createPromoCode, type CreatePromoState } from "../actions";
-import styles from "./page.module.css";
+import { useState } from "react";
+import { ActionForm, FormField, formStyles } from "@/components/Form";
+import { createPromoCode } from "../actions";
 
 type ValidityType = "forever" | "until_date";
 
-const initialState: CreatePromoState = {};
-
-function PromoFormFields({
-  action,
-  pending,
-}: {
-  action: (payload: FormData) => void;
-  pending: boolean;
-}) {
+function PromoFields() {
   const [validityType, setValidityType] = useState<ValidityType>("forever");
 
   return (
-    <form className={styles.form} action={action} noValidate>
-      <label className={`${styles.field} ${styles.fieldWide}`}>
-        <span className={styles.label}>код промокода</span>
+    <>
+      <FormField label="код промокода" wide>
         <input
-          className={styles.input}
+          className={formStyles.input}
           name="code"
           type="text"
           autoComplete="off"
@@ -31,24 +22,22 @@ function PromoFormFields({
           maxLength={50}
           required
         />
-      </label>
+      </FormField>
 
-      <label className={styles.field}>
-        <span className={styles.label}>тип скидки</span>
+      <FormField label="тип скидки">
         <select
-          className={styles.select}
+          className={formStyles.select}
           name="discountType"
           defaultValue="percent"
         >
           <option value="percent">процент</option>
           <option value="fixed">фиксированная сумма</option>
         </select>
-      </label>
+      </FormField>
 
-      <label className={styles.field}>
-        <span className={styles.label}>значение скидки</span>
+      <FormField label="значение скидки">
         <input
-          className={styles.input}
+          className={formStyles.input}
           name="discountValue"
           type="number"
           inputMode="decimal"
@@ -57,36 +46,33 @@ function PromoFormFields({
           placeholder="10"
           required
         />
-      </label>
+      </FormField>
 
-      <label className={styles.field}>
-        <span className={styles.label}>тип использования</span>
+      <FormField label="тип использования">
         <select
-          className={styles.select}
+          className={formStyles.select}
           name="usageType"
           defaultValue="one_time"
         >
           <option value="one_time">одноразовый</option>
           <option value="multi">многоразовый</option>
         </select>
-      </label>
+      </FormField>
 
-      <label className={styles.field}>
-        <span className={styles.label}>ограничение по заказам</span>
+      <FormField label="ограничение по заказам">
         <select
-          className={styles.select}
+          className={formStyles.select}
           name="orderLimit"
           defaultValue="first_only"
         >
           <option value="first_only">только на один заказ</option>
           <option value="any">на любой заказ</option>
         </select>
-      </label>
+      </FormField>
 
-      <label className={styles.field}>
-        <span className={styles.label}>срок действия</span>
+      <FormField label="срок действия">
         <select
-          className={styles.select}
+          className={formStyles.select}
           name="validityType"
           value={validityType}
           onChange={(event) =>
@@ -96,24 +82,22 @@ function PromoFormFields({
           <option value="forever">бессрочный</option>
           <option value="until_date">до определенной даты</option>
         </select>
-      </label>
+      </FormField>
 
       {validityType === "until_date" ? (
-        <label className={styles.field}>
-          <span className={styles.label}>действует до</span>
+        <FormField label="действует до">
           <input
-            className={styles.input}
+            className={formStyles.input}
             name="validUntil"
             type="date"
             required
           />
-        </label>
+        </FormField>
       ) : null}
 
-      <label className={styles.field}>
-        <span className={styles.label}>макс. всего использований</span>
+      <FormField label="макс. всего использований" hint="0 = без ограничений">
         <input
-          className={styles.input}
+          className={formStyles.input}
           name="maxUses"
           type="number"
           inputMode="numeric"
@@ -121,13 +105,14 @@ function PromoFormFields({
           step={1}
           defaultValue={0}
         />
-        <span className={styles.hint}>0 = без ограничений</span>
-      </label>
+      </FormField>
 
-      <label className={styles.field}>
-        <span className={styles.label}>макс. использований на пользователя</span>
+      <FormField
+        label="макс. использований на пользователя"
+        hint="0 = не ограничено"
+      >
         <input
-          className={styles.input}
+          className={formStyles.input}
           name="maxUsesPerUser"
           type="number"
           inputMode="numeric"
@@ -135,25 +120,20 @@ function PromoFormFields({
           step={1}
           defaultValue={0}
         />
-        <span className={styles.hint}>0 = не ограничено</span>
-      </label>
-
-      <div className={styles.actions}>
-        <button type="submit" className={styles.submit} disabled={pending}>
-          {pending ? "создаю…" : "создать промокод"}
-        </button>
-      </div>
-    </form>
+      </FormField>
+    </>
   );
 }
 
 export function PromoForm() {
-  const [state, action, pending] = useActionState(createPromoCode, initialState);
-
   return (
-    <div>
-      <PromoFormFields action={action} pending={pending} />
-      {state.error ? <p className={styles.error}>{state.error}</p> : null}
-    </div>
+    <ActionForm
+      action={createPromoCode}
+      submitLabel="создать промокод"
+      pendingLabel="создаю…"
+      noValidate
+    >
+      <PromoFields />
+    </ActionForm>
   );
 }

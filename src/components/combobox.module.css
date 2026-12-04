@@ -5,7 +5,7 @@
 
 .top {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 0.85rem;
 }
 
@@ -27,27 +27,43 @@
 
 .input {
   width: 100%;
-  font: inherit;
+  box-sizing: border-box;
+  font-family: var(--font-ibm-plex-mono), monospace;
   font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
   color: #ffffff;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--divider);
-  border-radius: 0;
-  padding: 0.45rem 0;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
+  padding: 0.8rem 0.95rem;
   outline: none;
+  text-transform: lowercase;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
 
 .input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
   appearance: none;
 }
 
 .input::placeholder {
-  color: rgba(255, 255, 255, 0.28);
+  color: #71717a;
+  opacity: 1;
+  text-transform: lowercase;
 }
 
-.input:focus {
-  border-bottom-color: rgba(255, 255, 255, 0.45);
+.input:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.input:focus,
+.input:focus-visible {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: #181818;
 }
 
 .cancel {
@@ -82,7 +98,8 @@
   margin: 0;
   padding: 0.35rem 0;
   background: #0a0a0a;
-  border: 1px solid var(--divider);
+  border: 1px solid #2a2a2a;
+  border-radius: 8px;
 }
 
 .empty {
@@ -130,7 +147,7 @@
   flex-shrink: 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--status-neutral);
+  color: var(--status-pending);
 }
 
 .optionStatus[data-tone="done"] {
@@ -143,10 +160,6 @@
 
 .optionStatus[data-tone="cancelled"] {
   color: var(--status-cancelled);
-}
-
-.optionStatus[data-tone="active"] {
-  color: var(--status-active);
 }
 
 .optionMeta {
@@ -231,38 +244,7 @@
 }
 
 .sheet .input {
-  box-sizing: border-box;
-  font-family: var(--font-ibm-plex-mono), monospace;
   font-size: 16px;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  color: #ffffff;
-  background: #141414;
-  border: 1px solid #2a2a2a;
-  border-radius: 8px;
-  padding: 0.8rem 0.95rem;
-  text-transform: lowercase;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-
-.sheet .input::placeholder {
-  color: #71717a;
-  opacity: 1;
-  text-transform: lowercase;
-}
-
-.sheet .input:hover {
-  border-color: rgba(255, 255, 255, 0.28);
-}
-
-.sheet .input:focus,
-.sheet .input:focus-visible {
-  border-bottom-color: unset;
-  border-color: rgba(255, 255, 255, 0.45);
-  background: #181818;
 }
 
 .sheet .list {

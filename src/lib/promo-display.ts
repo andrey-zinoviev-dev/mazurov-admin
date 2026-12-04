@@ -1,12 +1,8 @@
 import { formatMoney, formatOrderDate } from "@/lib/order-display";
 import type { PromoDiscountType } from "@/generated/client";
+import type { StatusView } from "@/lib/status";
 
-export type PromoStatusTone = "done" | "cancelled" | "pending" | "neutral";
-
-export type PromoStatusView = {
-  label: string;
-  tone: PromoStatusTone;
-};
+export type PromoStatusView = StatusView;
 
 export function getPromoStatusView(
   isActive: boolean | null | undefined,

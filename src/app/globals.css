@@ -10,8 +10,6 @@
   --status-neutral: rgba(255, 255, 255, 0.55);
   /* 16 padding-top + 44 logo + 12 padding-bottom */
   --admin-header-height: 72px;
-  /* Общая сетка хедера и сайдбара (сайдбар | контент) */
-  --admin-sidebar-width: 280px;
   --admin-gap: 48px;
 }
 
@@ -47,6 +45,19 @@ body {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+ul,
+ol {
+  list-style: none;
 }
 
 a {

@@ -4,6 +4,7 @@ import styles from "./root-category-nav.module.css";
 type RootCategory = {
     id: number;
     name: string;
+    progressLabel?: string;
 };
 
 interface RootCategoryNavProps {
@@ -31,7 +32,12 @@ export default function RootCategoryNav({
                             ].filter(Boolean).join(" ")}
                             aria-current={isActive ? "page" : undefined}
                         >
-                            {category.name}
+                            <span>{category.name}</span>
+                            {category.progressLabel ? (
+                                <span className={styles.progress}>
+                                    {category.progressLabel}
+                                </span>
+                            ) : null}
                         </Link>
                     </li>
                 );

@@ -2,11 +2,116 @@
   width: 100%;
 }
 
-.title {
-  font-size: clamp(2.75rem, 6vw, 4.5rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 0.95;
-  text-transform: uppercase;
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
   margin-bottom: 2.5rem;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.viewNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.viewLink {
+  composes: trigger triggerOutline from "../../components/ActionMenu/action-menu.module.css";
+  font-size: 0.8rem;
+  line-height: 1.2;
+  text-decoration: none;
+  opacity: 0.6;
+  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.viewLink:hover,
+.viewLink:focus-visible {
+  opacity: 0.85;
+}
+
+.viewLink[aria-current="page"],
+.viewLink[aria-current="page"]:hover,
+.viewLink[aria-current="page"]:focus-visible {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: #181818;
+  color: #ffffff;
+  opacity: 1;
+}
+
+.addSubcategory:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.categorySection {
+  margin-bottom: 2rem;
+  min-width: 0;
+}
+
+.categoryTitle {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.categoryChild {
+  padding-left: 1.5rem;
+}
+
+.addSubcategory {
+  display: inline-block;
+  margin: 1rem 0 0 1.5rem;
+  color: var(--muted);
+}
+
+.addSubcategory:hover {
+  color: var(--foreground);
+}
+
+.empty {
+  margin: 1rem 0;
+  color: var(--muted);
+}
+
+.createLink {
+  font-family: var(--font-roboto-condensed), Arial, Helvetica, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000000;
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+  padding: 0.95rem 1.75rem;
+  width: fit-content;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.createLink:hover,
+.createLink:focus-visible {
+  background: #e8e8e8;
+}
+
+.createLink:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.45);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

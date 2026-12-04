@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/login/actions";
-import { OrdersSearch } from "./OrdersSearch";
 import styles from "./header.module.css";
 
 export function Header() {
@@ -38,10 +37,9 @@ export function Header() {
 
         {!isLogin ? (
           <div className={styles.main}>
-            <OrdersSearch />
-            <form className={styles.mobileLogout} action={logoutAction}>
-              <button type="submit" className={styles.link}>
-                [ выход ]
+            <form className={styles.logout} action={logoutAction}>
+              <button type="submit" className={styles.logoutButton}>
+                выход
               </button>
             </form>
           </div>

@@ -1,0 +1,30 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--status-pending);
+}
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.status[data-tone="done"] {
+  color: var(--status-done);
+}
+
+.status[data-tone="pending"] {
+  color: var(--status-pending);
+}
+
+.status[data-tone="cancelled"] {
+  color: var(--status-cancelled);
+}

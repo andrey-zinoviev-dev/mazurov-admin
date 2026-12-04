@@ -29,7 +29,7 @@ export default async function LoginPage({
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1 className={styles.title}>Вход</h1>
+        <h1>Вход</h1>
       </div>
       <LoginForm nextPath={nextPath} />
     </div>

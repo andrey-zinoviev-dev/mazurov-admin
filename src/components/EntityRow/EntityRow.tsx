@@ -1,103 +1,59 @@
-import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import styles from "./entity-row.module.css";
 
 export type EntityRowCell = {
-    label: string;
-    value: ReactNode;
+  label: string;
+  value: ReactNode;
+  /** CSS grid-column, e.g. "1 / 3" or "span 2". */
+  gridColumn?: string;
 };
 
 export type EntityRowProps = {
-    layout?: "media" | "plain",
-    imageUrl?: string | null;
-    title: string;
-    subtitle?: ReactNode;
-    badge?: ReactNode;
-    cells: EntityRowCell[];
-    actions?: ReactNode;
-    href?: string;
+  cells: EntityRowCell[];
+  /** Grid track count. Defaults to cells.length. */
+  columns?: number;
+  actions?: ReactNode;
+  href?: string;
+  className?: string;
+  actionsClassName?: string;
 };
 
+export function EntityRow({ cells, columns, actions, href, className, actionsClassName }: EntityRowProps) {
+  const mainStyle = {
+    "--entity-cols": columns ?? cells.length,
+  } as CSSProperties;
 
-
-export function EntityRow({
-    layout,
-    imageUrl,
-    title,
-    subtitle,
-    badge,
-    cells,
-    actions,
-    href,
-}: EntityRowProps) {
-    const media = imageUrl ? (
-        <div className={styles.thumb}>
-            <Image
-                src={imageUrl}
-                alt=""
-                width={72}
-                height={72}
-                className={styles.thumbImage}
-            />
+  const body = (
+    <dl className={styles.main} style={mainStyle}>
+      {cells.map((cell) => (
+        <div
+          key={cell.label}
+          className={styles.cell}
+          style={
+            cell.gridColumn ? { gridColumn: cell.gridColumn } : undefined
+          }
+        >
+          <dt className={styles.cellLabel}>{cell.label}</dt>
+          <dd className={styles.cellValue}>{cell.value}</dd>
         </div>
-    ) : null;
+      ))}
+    </dl>
+  );
 
-    //swtich styles for layout
-    const resolverLayout = layout ?? (imageUrl ? "media" : "plain");
+  return (
+    <article className={[styles.row, className].filter(Boolean).join(" ")}>
+      {href ? (
+        <Link href={href} className={styles.mainLink}>
+          {body}
+        </Link>
+      ) : (
+        body
+      )}
 
-    const identity = (
-        <div className={styles.identity}>
-            <div className={styles.titleRow}>
-                <h3 className={styles.title}>{title}</h3>
-                {badge == null || badge === false || badge === ""
-                    ? null
-                    : typeof badge === "string" || typeof badge === "number" ? (
-                        <span className={styles.badge}>{badge}</span>
-                    ) : (
-                        badge
-                    )}
-            </div>
-            {subtitle == null || subtitle === false || subtitle === "" ? null : (
-                <p className={styles.subtitle}>{subtitle}</p>
-            )}
-        </div>
-    );
-
-    const meta = (
-        <dl className={styles.cells}>
-            {cells.map((cell) => (
-                <div key={cell.label} className={styles.cell}>
-                    <dt className={styles.cellLabel}>{cell.label}</dt>
-                    <dd className={styles.cellValue}>{cell.value}</dd>
-                </div>
-            ))}
-        </dl>
-    );
-
-    const body = (
-        <>
-            <div className={styles.lead}>
-                {media}
-                {identity}
-            </div>
-            {meta}
-        </>
-    );
-
-    return (
-        <article className={styles.row}>
-            {href ? (
-                <Link href={href} className={[styles.main, styles[resolverLayout]].join(" ")}>
-                    {body}
-                </Link>
-            ) : (
-                <div className={[styles.main, styles[resolverLayout]].join(" ")}>{body}</div>
-            )}
-
-            {actions != null ? (
-                <div className={styles.actions}>{actions}</div>
-            ) : null}
-        </article>
-    );
+      {actions != null ? (
+        <div className={[styles.actions, actionsClassName].filter(Boolean).join(" ")}>{actions}</div>
+      ) : null}
+    </article>
+  );
 }

@@ -1,0 +1,36 @@
+.sectionProgress {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.sectionCount {
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  scroll-margin-top: calc(var(--admin-header-height) + 4.5rem);
+  border-radius: 0;
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.focused {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.72);
+}
+
+.empty {
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 0.95rem;
+  text-transform: lowercase;
+  color: var(--muted);
+}
+

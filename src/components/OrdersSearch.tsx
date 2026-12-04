@@ -1,12 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useDeferredValue, useEffect, useRef, useState } from "react";
 import {
   Combobox,
   comboboxOptionStyles,
   type ComboboxStatus,
 } from "./Combobox";
+import { Status } from "./Status/Status";
 import {
   searchOrdersAction,
   type OrderSearchHit,
@@ -15,77 +16,82 @@ import styles from "./orders-search.module.css";
 
 const DEBOUNCE_MS = 300;
 
+type SearchResult = {
+  forNeedle: string;
+  items: OrderSearchHit[];
+  error?: string;
+};
+
 export function OrdersSearch() {
   const router = useRouter();
-  const requestIdRef = useRef(0);
-
   const [query, setQuery] = useState("");
-  const [items, setItems] = useState<OrderSearchHit[]>([]);
-  const [status, setStatus] = useState<ComboboxStatus>("idle");
-
-  const deferredQuery = useDeferredValue(query);
-  const needle = deferredQuery.trim();
+  const [result, setResult] = useState<SearchResult | null>(null);
+  const needle = query.trim();
+  const ready = Boolean(needle) && result?.forNeedle === needle;
+  const items = ready ? result.items : [];
+  const status: ComboboxStatus = !needle ? "idle" : ready ? "ready" : "loading";
 
   useEffect(() => {
-    if (!needle) {
-      setItems([]);
-      setStatus("idle");
-      return;
-    }
+    if (!needle) return;
 
-    setStatus("loading");
-    const requestId = ++requestIdRef.current;
-    const timer = window.setTimeout(() => {
-      void searchOrdersAction(needle).then((hits) => {
-        if (requestId !== requestIdRef.current) return;
-        setItems(hits);
-        setStatus("ready");
-      });
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const hits = await searchOrdersAction(needle);
+        if (active) setResult({ forNeedle: needle, items: hits });
+      } catch {
+        if (active) {
+          setResult({
+            forNeedle: needle,
+            items: [],
+            error: "не удалось найти заказы. Попробуйте ещё раз",
+          });
+        }
+      }
     }, DEBOUNCE_MS);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [needle]);
 
   return (
-    <Combobox
-      className={styles.wrap}
-      label="поиск заказа"
-      placeholder="найти по телефону, номеру заказа"
-      listAriaLabel="Результаты поиска заказов"
-      iconTrigger
-      query={query}
-      onQueryChange={setQuery}
-      items={items}
-      status={status}
-      getItemId={(order) => order.id}
-      onSelect={(order) => {
-        setQuery("");
-        setItems([]);
-        setStatus("idle");
-        router.push(`/orders/${order.id}`);
-      }}
-      onCancel={() => {
-        setItems([]);
-        setStatus("idle");
-      }}
-      renderItem={(order) => (
-        <>
-          <span className={comboboxOptionStyles.top}>
-            <span className={comboboxOptionStyles.name}>
-              Заказ {order.orderNumber}
+    <div className={styles.wrap}>
+      <Combobox
+        label="поиск заказов"
+        placeholder="номер, телефон или имя клиента…"
+        listAriaLabel="Результаты поиска заказов"
+        query={query}
+        onQueryChange={setQuery}
+        items={items}
+        status={status}
+        emptyHint="введите номер заказа, телефон или имя клиента"
+        emptyResultText={ready && result.error ? result.error : "заказы не найдены"}
+        getItemId={(order) => order.id}
+        onSelect={(order) => {
+          setQuery("");
+          setResult(null);
+          router.push(`/orders/${order.id}`);
+        }}
+        onCancel={() => {
+          setQuery("");
+          setResult(null);
+        }}
+        renderItem={(order) => (
+          <>
+            <span className={comboboxOptionStyles.top}>
+              <span className={comboboxOptionStyles.name}>
+                Заказ {order.orderNumber}
+              </span>
+              <Status label={order.statusLabel} tone={order.statusTone} />
             </span>
-            <span
-              className={comboboxOptionStyles.status}
-              data-tone={order.statusTone}
-            >
-              {order.statusLabel}
+            <span className={comboboxOptionStyles.meta}>
+              {order.secondary} · {order.totalLabel} ₽
             </span>
-          </span>
-          <span className={comboboxOptionStyles.meta}>
-            {order.secondary} · {order.totalLabel}
-          </span>
-        </>
-      )}
-    />
+          </>
+        )}
+      />
+    </div>
   );
 }

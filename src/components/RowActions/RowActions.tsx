@@ -1,41 +1,84 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useState, type ReactNode } from "react";
 import { ActionMenu, ActionMenuItem } from "../ActionMenu/ActionMenu";
 import Drawer from "../Drawer/Drawer";
 
-type RowActionType = {
-    label: string;
-    tone?: "default" | "danger";
-    href?: string;
-    opensDrawer?: boolean;
-}
+/** `close` для автозакрытия Drawer после успешного submit формы. */
+export const RowActionsCloseContext = createContext<(() => void) | null>(null);
 
-type RowActionsType = {
-    actions: RowActionType[];
-}
+export type RowAction = {
+  /** Название пункта в меню действий */
+  label: string;
+  tone?: "default" | "danger";
+  href?: string;
+  disabled?: boolean;
+  /**
+   * Заголовок Drawer. Нужен вместе с `content`.
+   * Может отличаться от `label` (например, с номером заказа).
+   */
+  title?: string;
+  /** Тело Drawer */
+  content?: ReactNode;
+};
 
-export default function RowActions({ actions }: RowActionsType) {
-    const [open, setOpen] = useState(false);
+type RowActionsProps = {
+  actions: RowAction[];
+  /** aria-label / подпись меню */
+  menuLabel?: string;
+};
 
-    return (
-        <>
-            <ActionMenu>
-                {actions?.map((action, index) => {
-                    return <ActionMenuItem key={index} onSelect={action.opensDrawer ? () => {
-                        console.log("opened drawer from row actions" + action.label);
-                        setOpen(true);
-                    } : undefined}>{action.label}</ActionMenuItem>
-                })}
-            </ActionMenu>
+export default function RowActions({
+  actions,
+  menuLabel = "Действия",
+}: RowActionsProps) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-            {open && (
-                <Drawer open={open} close={() => {
-                    setOpen(false);
-                }}>
-                    <span>ОТКРЫВАЕМ МОДАЛКУ С ГЛАВНОЙ СТРАНИЦЫ В ЗАКАЗАХ</span>
-                </Drawer>
-            )}
-        </>
-    )
+  const active =
+    activeIndex !== null ? (actions[activeIndex] ?? null) : null;
+
+  function close() {
+    setActiveIndex(null);
+  }
+
+  return (
+    <>
+      <ActionMenu label={menuLabel}>
+        {actions.map((action, index) => {
+          const opensDrawer = action.content != null;
+
+          return (
+            <ActionMenuItem
+              key={index}
+              tone={action.tone}
+              href={opensDrawer ? undefined : action.href}
+              disabled={action.disabled}
+              onSelect={
+                opensDrawer
+                  ? () => {
+                      if (action.disabled) return;
+                      setActiveIndex(index);
+                    }
+                  : undefined
+              }
+            >
+              {action.label}
+            </ActionMenuItem>
+          );
+        })}
+      </ActionMenu>
+
+      <Drawer
+        open={active != null && active.content != null}
+        close={close}
+        title={active?.title ?? active?.label ?? ""}
+      >
+        {active != null && active.content != null ? (
+          <RowActionsCloseContext.Provider value={close}>
+            <div key={activeIndex}>{active.content}</div>
+          </RowActionsCloseContext.Provider>
+        ) : null}
+      </Drawer>
+    </>
+  );
 }

@@ -34,6 +34,8 @@ type ComboboxProps<T> = {
    * (same pattern as mazurov-actual ProductSearch). Desktop keeps the input.
    */
   iconTrigger?: boolean;
+  /** Keep search inside its parent dialog on mobile. */
+  mobileFullscreen?: boolean;
   status?: ComboboxStatus;
   emptyHint?: string;
   loadingText?: string;
@@ -51,6 +53,18 @@ function getMobileSnapshot() {
 }
 
 function getServerMobileSnapshot() {
+  return false;
+}
+
+function subscribeNowhere() {
+  return () => {};
+}
+
+function getClientTrue() {
+  return true;
+}
+
+function getServerFalse() {
   return false;
 }
 
@@ -98,6 +112,7 @@ export function Combobox<T>({
   onSelect,
   onCancel,
   iconTrigger = false,
+  mobileFullscreen = true,
   status = "ready",
   emptyHint = "начните вводить…",
   loadingText = "ищу…",
@@ -112,27 +127,41 @@ export function Combobox<T>({
     getMobileSnapshot,
     getServerMobileSnapshot,
   );
+  const portalReady = useSyncExternalStore(
+    subscribeNowhere,
+    getClientTrue,
+    getServerFalse,
+  );
 
   const [open, setOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [portalReady, setPortalReady] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [prevIsMobile, setPrevIsMobile] = useState(isMobile);
+  const [prevQuery, setPrevQuery] = useState(query);
+  const [prevItems, setPrevItems] = useState(items);
+
+  // Reset sheet when leaving mobile (adjust during render, not in an effect).
+  if (prevIsMobile !== isMobile) {
+    setPrevIsMobile(isMobile);
+    if (!isMobile && sheetOpen) {
+      setSheetOpen(false);
+    }
+  }
+
+  // Reset keyboard highlight when the list or query changes.
+  if (prevQuery !== query || prevItems !== items) {
+    setPrevQuery(query);
+    setPrevItems(items);
+    if (activeIndex !== 0) {
+      setActiveIndex(0);
+    }
+  }
 
   const needle = query.trim();
   const sheetActive = iconTrigger && isMobile && sheetOpen;
   /** Legacy fullscreen for non-icon comboboxes (e.g. order product search). */
-  const expanded = !iconTrigger && open && isMobile;
+  const expanded = mobileFullscreen && !iconTrigger && open && isMobile;
   const showList = sheetActive || expanded || (open && needle.length > 0);
-
-  useEffect(() => {
-    setPortalReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isMobile && sheetOpen) {
-      setSheetOpen(false);
-    }
-  }, [isMobile, sheetOpen]);
 
   useEffect(() => {
     if (sheetActive || expanded) return;
@@ -158,10 +187,6 @@ export function Combobox<T>({
       window.cancelAnimationFrame(id);
     };
   }, [sheetActive, expanded]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [items, query]);
 
   function closeSheet() {
     setSheetOpen(false);
@@ -190,8 +215,9 @@ export function Combobox<T>({
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && showList) {
       event.preventDefault();
+      event.stopPropagation();
       if (sheetActive) {
         closeSheet();
         return;

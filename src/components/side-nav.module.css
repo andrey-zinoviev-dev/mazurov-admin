@@ -37,10 +37,6 @@
   font-weight: 500;
 }
 
-.logout {
-  margin-top: 1.5rem;
-}
-
 @media (min-width: 900px) {
   .nav {
     display: block;

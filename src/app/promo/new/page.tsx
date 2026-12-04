@@ -9,7 +9,7 @@ export default function NewPromoPage() {
         <Link href="/promo" className={styles.backLink}>
           ← все промокоды
         </Link>
-        <h1 className={styles.title}>Создать промокод</h1>
+        <h1>Создать промокод</h1>
       </div>
 
       <PromoForm />

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Status } from "@/components/Status/Status";
 import {
   formatPromoDiscount,
   formatPromoExpiry,
@@ -17,7 +18,7 @@ export default async function PromoPage() {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1 className={styles.title}>Промокоды</h1>
+        <h1>Промокоды</h1>
         <Link href="/promo/new" className={styles.createLink}>
           создать промокод
         </Link>
@@ -37,10 +38,7 @@ export default async function PromoPage() {
                 <div className={styles.itemBody}>
                   <div className={styles.itemTop}>
                     <h2 className={styles.promoTitle}>{promo.code}</h2>
-                    <p className={styles.status} data-tone={status.tone}>
-                      <span className={styles.statusDot} aria-hidden />
-                      {status.label}
-                    </p>
+                    <Status label={status.label} tone={status.tone} />
                   </div>
 
                   <dl className={styles.meta}>

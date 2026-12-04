@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { logoutAction } from "@/app/login/actions";
 import styles from "./side-nav.module.css";
 
 const links = [
@@ -44,12 +43,6 @@ export function SideNav() {
           );
         })}
       </ul>
-
-      <form action={logoutAction} className={styles.logout}>
-        <button type="submit" className={styles.link}>
-          выход
-        </button>
-      </form>
     </nav>
   );
 }

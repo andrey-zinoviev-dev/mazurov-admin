@@ -3,11 +3,6 @@
 }
 
 .title {
-  font-size: clamp(2.75rem, 6vw, 4.5rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 0.95;
-  text-transform: uppercase;
   margin-bottom: 2.5rem;
 }
 
@@ -71,41 +66,6 @@
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.15;
-}
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-shrink: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--status-neutral);
-}
-
-.statusDot {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
-.status[data-tone="done"] {
-  color: var(--status-done);
-}
-
-.status[data-tone="pending"] {
-  color: var(--status-pending);
-}
-
-.status[data-tone="cancelled"] {
-  color: var(--status-cancelled);
-}
-
-.status[data-tone="active"] {
-  color: var(--status-active);
 }
 
 .meta {
