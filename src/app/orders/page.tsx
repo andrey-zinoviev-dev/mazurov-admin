@@ -3,9 +3,9 @@ import { EntityRow } from "@/components/EntityRow/EntityRow";
 import { EntityRowMedia } from "@/components/EntityRow/EntityRowMedia";
 import { Status } from "@/components/Status/Status";
 import {
+  formatDayCount,
   formatMoney,
   formatOrderDate,
-  formatRentalPeriod,
   getOrderStatusView,
 } from "@/lib/order-display";
 import { OrderRowActions } from "@/components/OrderRowActions";
@@ -22,7 +22,6 @@ export default async function Orders() {
         {orders.map((order) => {
           const orderId = order.id.toString();
           const orderDate = formatOrderDate(order.createdAt);
-          const bookedDates = formatRentalPeriod(order.days, order.dates);
           const status = getOrderStatusView(order.statusCode);
 
           return (
@@ -50,7 +49,12 @@ export default async function Orders() {
                   },
                   {
                     label: "Срок аренды",
-                    value: bookedDates,
+                    value: (
+                      <EntityRowMedia
+                        title={formatDayCount(order.days)}
+                        subtitle={order.dates?.trim() || undefined}
+                      />
+                    ),
                   },
                   {
                     label: "Итого",

@@ -1,12 +1,14 @@
 import { EntityRow } from "@/components/EntityRow/EntityRow";
 import { EntityRowMedia } from "@/components/EntityRow/EntityRowMedia";
+import { Status } from "@/components/Status/Status";
 import {
+  formatDayCount,
   formatMoney,
   formatOrderDate,
-  formatRentalPeriod,
+  getOrderStatusView,
 } from "@/lib/order-display";
 import { getRecentOrders } from "@/lib/orders-query";
-import { OrderRowActions } from "@/components/OrderRowActions";
+// import { OrderRowActions } from "@/components/OrderRowActions";
 
 import styles from "./page.module.css";
 
@@ -28,10 +30,10 @@ export default async function Home() {
           {orders.map((order) => {
             const orderId = order.id.toString();
             const orderDate = formatOrderDate(order.createdAt);
-            const bookedDates = formatRentalPeriod(order.days, order.dates);
+            const status = getOrderStatusView(order.statusCode);
 
             return (
-              <li key={orderId} className={styles.item}>
+              <li key={orderId}>
                 <EntityRow
                   href={`/orders/${orderId}`}
                   cells={[
@@ -53,18 +55,23 @@ export default async function Home() {
                         />
                       ),
                     },
-                    { label: "Срок аренды", value: bookedDates },
+                    {
+                      label: "Срок аренды",
+                      value: (
+                        <EntityRowMedia
+                          title={formatDayCount(order.days)}
+                          subtitle={order.dates?.trim() || undefined}
+                        />
+                      ),
+                    },
                     { label: "Итого", value: formatMoney(order.total) },
+                    {
+                      label: "Статус",
+                      value: (
+                        <Status label={status.label} tone={status.tone} />
+                      ),
+                    },
                   ]}
-                  actions={
-                    <OrderRowActions
-                      orderId={orderId}
-                      orderNumber={order.orderNumber}
-                      dates={order.dates}
-                      days={order.days}
-                      statusCode={order.statusCode}
-                    />
-                  }
                 />
               </li>
             );
